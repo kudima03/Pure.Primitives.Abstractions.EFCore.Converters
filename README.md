@@ -5,7 +5,7 @@ EFCore `ValueConverter` implementations for **Pure.Primitives** types — map Pu
 [![.NET build & test](https://github.com/kudima03/Pure.Primitives.Abstractions.EFCore.Converters/actions/workflows/build-and-test.yml/badge.svg?branch=main)](https://github.com/kudima03/Pure.Primitives.Abstractions.EFCore.Converters/actions/workflows/build-and-test.yml)
 [![Build and Deploy](https://github.com/kudima03/Pure.Primitives.Abstractions.EFCore.Converters/actions/workflows/publish-nuget.yml/badge.svg?branch=main)](https://github.com/kudima03/Pure.Primitives.Abstractions.EFCore.Converters/actions/workflows/publish-nuget.yml)
 [![NuGet](https://img.shields.io/nuget/v/Pure.Primitives.Abstractions.EFCore.Converters)](https://www.nuget.org/packages/Pure.Primitives.Abstractions.EFCore.Converters)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.txt)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## Overview
 
