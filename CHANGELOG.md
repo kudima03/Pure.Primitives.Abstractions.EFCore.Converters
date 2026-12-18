@@ -6,6 +6,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** `DateTimeTypeConverter` now produces a `DateTime` with
+  `DateTimeKind.Utc` instead of `DateTimeKind.Unspecified`, because `IDateTime` means
+  a UTC instant. On PostgreSQL, saving to the default column type
+  (`timestamp with time zone`) now works; previously it failed. Saving to a column
+  explicitly mapped to `timestamp without time zone` now fails: move such columns to
+  `timestamp with time zone`, as described in the README.
+- **Breaking:** `DateTimeTypeConverter` now converts a loaded value with
+  `DateTimeKind.Local` to UTC. Previously it was taken as it is.
+- **Breaking:** Updated the `Pure.Primitives` dependency from 3.8.0 to 4.0.0, where
+  `Equals` throws `NotSupportedException`. EF Core calls it when you assign a new value
+  to a property of a tracked entity, so such properties now need a comparer from
+  `Pure.Primitives.Abstractions.EFCore.ValueComparers`.
+
+### Fixed
+
+- **Breaking:** `TimeTypeConverter` and `DateTimeTypeConverter` no longer drop
+  `Nanosecond` on save. .NET stores time in 100 ns ticks, so the value is rounded down:
+  789 ns becomes 700 ns. A `Nanosecond` above 999 now throws `ArgumentException`;
+  previously it was ignored.
+
 ## [0.1.0-preview.0.3.0] — 2026-11-11
 
 ### Added

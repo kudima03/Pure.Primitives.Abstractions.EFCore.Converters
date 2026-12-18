@@ -47,9 +47,32 @@ EFCore `ValueConverter` implementations for **Pure.Primitives** types — map Pu
 
 All converters are in the `Pure.Primitives.Abstractions.EFCore.Converters` namespace.
 
+#### `IDateTime` is a UTC instant
+
+- **Saving:** `DateTimeTypeConverter` produces a `DateTime` with `DateTimeKind.Utc`.
+- **Loading:** a value with `DateTimeKind.Utc` or `DateTimeKind.Unspecified` is taken as it is. A value with `DateTimeKind.Local`, which some providers return, is converted to UTC.
+
+On PostgreSQL, Npgsql saves such values only to `timestamp with time zone`, which is its default column type for `DateTime`. Saving to a column that is explicitly mapped to `timestamp without time zone` fails, so such columns have to move to `timestamp with time zone`. Name the time zone of the stored values in the migration, otherwise PostgreSQL uses the time zone of the session:
+
+```sql
+ALTER TABLE "Events"
+    ALTER COLUMN "OccurredAt" TYPE timestamp with time zone
+    USING "OccurredAt" AT TIME ZONE 'UTC';
+```
+
+#### Time precision
+
+.NET stores time in 100 ns ticks, so `TimeTypeConverter` and `DateTimeTypeConverter` round `Nanosecond` down to a multiple of 100: 789 ns becomes 700 ns. They never round up, so 23:59:59.999999 and 999 ns stays on the same day.
+
+The column can be less precise than that. PostgreSQL stores whole microseconds, so `Nanosecond` is lost there.
+
+#### Invalid values
+
+`DateTypeConverter`, `TimeTypeConverter`, `DateTimeTypeConverter` and `DayOfWeekTypeConverter` throw `ArgumentException` (or the derived `ArgumentOutOfRangeException`) when a component is out of range, for example a `Nanosecond` above 999.
+
 ## Dependencies
 
-- [`Pure.Primitives`](https://github.com/kudima03/Pure.Primitives/tree/3.6.4) — concrete implementations of `INumber<T>`, `IString`, `IBool`, `IChar`, `IDate`, `ITime`, `IDateTime`, `IGuid`, and `IDayOfWeek`
+- [`Pure.Primitives`](https://github.com/kudima03/Pure.Primitives/tree/4.0.0) — concrete implementations of `INumber<T>`, `IString`, `IBool`, `IChar`, `IDate`, `ITime`, `IDateTime`, `IGuid`, and `IDayOfWeek`
 
 ## Target Frameworks
 
@@ -86,4 +109,14 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
         .Property(e => e.OccurredAt)
         .HasConversion(new DateTimeTypeConverter());
 }
+```
+
+### Updating tracked entities
+
+`Equals` throws `NotSupportedException` on `Pure.Primitives` types, and EF Core calls it to find out whether a property of a tracked entity has changed. If you assign new values to loaded entities, also pass a comparer from [`Pure.Primitives.Abstractions.EFCore.ValueComparers`](https://github.com/kudima03/Pure.Primitives.Abstractions.EFCore.ValueComparers):
+
+```csharp
+modelBuilder.Entity<Event>()
+    .Property(e => e.OccurredAt)
+    .HasConversion(new DateTimeTypeConverter(), new DateTimeValueComparer());
 ```
