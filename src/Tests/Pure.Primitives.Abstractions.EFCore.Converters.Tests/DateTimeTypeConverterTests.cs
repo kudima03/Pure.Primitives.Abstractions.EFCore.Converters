@@ -27,6 +27,17 @@ public sealed record DateTimeTypeConverterTests
         );
     }
 
+    [Fact]
+    public void ConvertToUtcKind()
+    {
+        Assert.Equal(
+            DateTimeKind.Utc,
+            new DateTimeTypeConverter()
+                .ConvertToProviderTyped(new UnvalidatedDateTime())
+                .Kind
+        );
+    }
+
     [Theory]
     [MemberData(nameof(Values))]
     public void ConvertFromProviderUnspecifiedKindUnchanged(System.DateTime value)
@@ -48,6 +59,27 @@ public sealed record DateTimeTypeConverterTests
             new DateTimeTypeConverter().ConvertFromProviderTyped(
                 System.DateTime.SpecifyKind(value, DateTimeKind.Utc)
             )
+        );
+    }
+
+    [Fact]
+    public void ConvertFromProviderLocalKindToUtc()
+    {
+        System.DateTime utc = new System.DateTime(
+            2026,
+            12,
+            17,
+            20,
+            30,
+            15,
+            500,
+            123,
+            DateTimeKind.Utc
+        ).AddTicks(7);
+
+        AssertComponents(
+            utc,
+            new DateTimeTypeConverter().ConvertFromProviderTyped(utc.ToLocalTime())
         );
     }
 

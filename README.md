@@ -47,6 +47,19 @@ EFCore `ValueConverter` implementations for **Pure.Primitives** types — map Pu
 
 All converters are in the `Pure.Primitives.Abstractions.EFCore.Converters` namespace.
 
+#### `IDateTime` is a UTC instant
+
+- **Saving:** `DateTimeTypeConverter` produces a `DateTime` with `DateTimeKind.Utc`.
+- **Loading:** a value with `DateTimeKind.Utc` or `DateTimeKind.Unspecified` is taken as it is. A value with `DateTimeKind.Local`, which some providers return, is converted to UTC.
+
+On PostgreSQL, Npgsql saves such values only to `timestamp with time zone`, which is its default column type for `DateTime`. Saving to a column that is explicitly mapped to `timestamp without time zone` fails, so such columns have to move to `timestamp with time zone`. Name the time zone of the stored values in the migration, otherwise PostgreSQL uses the time zone of the session:
+
+```sql
+ALTER TABLE "Events"
+    ALTER COLUMN "OccurredAt" TYPE timestamp with time zone
+    USING "OccurredAt" AT TIME ZONE 'UTC';
+```
+
 #### Time precision
 
 .NET stores time in 100 ns ticks, so `TimeTypeConverter` and `DateTimeTypeConverter` round `Nanosecond` down to a multiple of 100: 789 ns becomes 700 ns. They never round up, so 23:59:59.999999 and 999 ns stays on the same day.
