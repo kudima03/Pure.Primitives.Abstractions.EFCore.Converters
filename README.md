@@ -72,7 +72,7 @@ The column can be less precise than that. PostgreSQL stores whole microseconds, 
 
 ## Dependencies
 
-- [`Pure.Primitives`](https://github.com/kudima03/Pure.Primitives/tree/4.0.0) — concrete implementations of `INumber<T>`, `IString`, `IBool`, `IChar`, `IDate`, `ITime`, `IDateTime`, `IGuid`, and `IDayOfWeek`
+- [`Pure.Primitives`](https://github.com/kudima03/Pure.Primitives/tree/4.1.0) — concrete implementations of `INumber<T>`, `IString`, `IBool`, `IChar`, `IDate`, `ITime`, `IDateTime`, `IGuid`, and `IDayOfWeek`
 
 ## Target Frameworks
 

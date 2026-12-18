@@ -18,7 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `timestamp with time zone`, as described in the README.
 - **Breaking:** `DateTimeTypeConverter` now converts a loaded value with
   `DateTimeKind.Local` to UTC. Previously it was taken as it is.
-- **Breaking:** Updated the `Pure.Primitives` dependency from 3.8.0 to 4.0.0, where
+- **Breaking:** Updated the `Pure.Primitives` dependency from 3.8.0 to 4.1.0, where
   `Equals` throws `NotSupportedException`. EF Core calls it when you assign a new value
   to a property of a tracked entity, so such properties now need a comparer from
   `Pure.Primitives.Abstractions.EFCore.ValueComparers`.
