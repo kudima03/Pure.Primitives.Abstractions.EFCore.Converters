@@ -5,6 +5,8 @@ namespace Pure.Primitives.Abstractions.EFCore.Converters;
 
 public sealed class DateTimeTypeConverter : ValueConverter<IDateTime, System.DateTime>
 {
+    // EF Core copies these expressions into compiled models, so they can only use public
+    // members. Primitives.Time.Time is here because it rejects a nanosecond above 999.
     public DateTimeTypeConverter()
         : base(
             x => new System.DateTime(
@@ -16,6 +18,15 @@ public sealed class DateTimeTypeConverter : ValueConverter<IDateTime, System.Dat
                 x.Second.NumberValue,
                 x.Millisecond.NumberValue,
                 x.Microsecond.NumberValue
+            ).AddTicks(
+                new Primitives.Time.Time(
+                    x.Hour,
+                    x.Minute,
+                    x.Second,
+                    x.Millisecond,
+                    x.Microsecond,
+                    x.Nanosecond
+                ).Nanosecond.NumberValue / TimeSpan.NanosecondsPerTick
             ),
             x => new Primitives.DateTime.DateTime(
                 new Primitives.Date.Date(DateOnly.FromDateTime(x)),

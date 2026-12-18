@@ -15,6 +15,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   to a property of a tracked entity, so such properties now need a comparer from
   `Pure.Primitives.Abstractions.EFCore.ValueComparers`.
 
+### Fixed
+
+- **Breaking:** `TimeTypeConverter` and `DateTimeTypeConverter` no longer drop
+  `Nanosecond` on save. .NET stores time in 100 ns ticks, so the value is rounded down:
+  789 ns becomes 700 ns. A `Nanosecond` above 999 now throws `ArgumentException`;
+  previously it was ignored.
+
 ## [0.1.0-preview.0.3.0] — 2026-11-11
 
 ### Added

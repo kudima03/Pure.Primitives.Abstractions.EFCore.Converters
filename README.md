@@ -47,6 +47,16 @@ EFCore `ValueConverter` implementations for **Pure.Primitives** types — map Pu
 
 All converters are in the `Pure.Primitives.Abstractions.EFCore.Converters` namespace.
 
+#### Time precision
+
+.NET stores time in 100 ns ticks, so `TimeTypeConverter` and `DateTimeTypeConverter` round `Nanosecond` down to a multiple of 100: 789 ns becomes 700 ns. They never round up, so 23:59:59.999999 and 999 ns stays on the same day.
+
+The column can be less precise than that. PostgreSQL stores whole microseconds, so `Nanosecond` is lost there.
+
+#### Invalid values
+
+`DateTypeConverter`, `TimeTypeConverter`, `DateTimeTypeConverter` and `DayOfWeekTypeConverter` throw `ArgumentException` (or the derived `ArgumentOutOfRangeException`) when a component is out of range, for example a `Nanosecond` above 999.
+
 ## Dependencies
 
 - [`Pure.Primitives`](https://github.com/kudima03/Pure.Primitives/tree/4.0.0) — concrete implementations of `INumber<T>`, `IString`, `IBool`, `IChar`, `IDate`, `ITime`, `IDateTime`, `IGuid`, and `IDayOfWeek`
