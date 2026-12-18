@@ -49,7 +49,7 @@ All converters are in the `Pure.Primitives.Abstractions.EFCore.Converters` names
 
 ## Dependencies
 
-- [`Pure.Primitives`](https://github.com/kudima03/Pure.Primitives/tree/3.6.4) — concrete implementations of `INumber<T>`, `IString`, `IBool`, `IChar`, `IDate`, `ITime`, `IDateTime`, `IGuid`, and `IDayOfWeek`
+- [`Pure.Primitives`](https://github.com/kudima03/Pure.Primitives/tree/4.0.0) — concrete implementations of `INumber<T>`, `IString`, `IBool`, `IChar`, `IDate`, `ITime`, `IDateTime`, `IGuid`, and `IDayOfWeek`
 
 ## Target Frameworks
 
@@ -86,4 +86,14 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
         .Property(e => e.OccurredAt)
         .HasConversion(new DateTimeTypeConverter());
 }
+```
+
+### Updating tracked entities
+
+`Equals` throws `NotSupportedException` on `Pure.Primitives` types, and EF Core calls it to find out whether a property of a tracked entity has changed. If you assign new values to loaded entities, also pass a comparer from [`Pure.Primitives.Abstractions.EFCore.ValueComparers`](https://github.com/kudima03/Pure.Primitives.Abstractions.EFCore.ValueComparers):
+
+```csharp
+modelBuilder.Entity<Event>()
+    .Property(e => e.OccurredAt)
+    .HasConversion(new DateTimeTypeConverter(), new DateTimeValueComparer());
 ```
